@@ -1,0 +1,587 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Emotion Detection from Text Using Machine Learning and Deep Learning:\\
+A Comparison of TF-IDF Logistic Regression and a From-Scratch BiLSTM on GoEmotions}
+
+\author{
+\IEEEauthorblockN{Aisha Mughrbil, Jana Alsaaq, Bayan Hattari, Wesal Aljohani}
+\IEEEauthorblockA{Department of Computer Science, King Abdulaziz University, Jeddah, Saudi Arabia\\
+\{amughrbil, jaalsaaq, bhetari\}@stu.kau.edu.sa, Waljohani0049@stu.kau.edu.sa}
+}
+
+\maketitle
+
+\begin{abstract}
+Recognising the emotion behind short, informal text is harder than sentiment
+analysis: the label space is large, several emotions can co-occur, and most
+emotions are rare. We compare a traditional machine-learning pipeline,
+TF-IDF features with One-vs-Rest Logistic Regression, against a deep-learning
+pipeline, word embeddings with a bidirectional Long Short-Term Memory (BiLSTM)
+network, on the 28-label, multi-label GoEmotions corpus of 54{,}263 Reddit
+comments. The BiLSTM, including back-propagation through time and the
+optimiser, was implemented from scratch in NumPy and verified with a numerical
+gradient check. Both models share the same preprocessing, splits and
+evaluation code, with per-emotion decision thresholds tuned on the validation
+set. Logistic Regression reached a test macro-F1 of 0.454 and micro-F1 of
+0.530, against 0.390 and 0.502 for the BiLSTM; a paired bootstrap places the
+macro-F1 gap between 0.042 and 0.085. The gap is concentrated on rare
+emotions and on question-driven emotions such as curiosity, and an ablation
+shows that removing stop words (including \emph{what}, \emph{why},
+\emph{how}) costs the BiLSTM 4.4 macro-F1 points but the linear model none.
+With stop words kept, the two models are within about one point of each
+other while the linear model trains roughly 50 times faster.
+\end{abstract}
+
+\begin{IEEEkeywords}
+emotion detection, natural language processing, LSTM, logistic regression,
+TF-IDF, multi-label text classification, GoEmotions
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Understanding the emotional tone of written text is a core capability for
+customer-service routing, social-media monitoring and mental-health support
+tools. Most deployed systems still stop at coarse sentiment (positive,
+negative, neutral), yet the action a system should take often depends on the
+finer emotion: an \emph{annoyed} customer and a \emph{confused} customer both
+read as negative but need different responses.
+
+Fine-grained emotion detection raises three difficulties at once. First, the
+label space is large: GoEmotions~\cite{demszky2020} defines 27 emotions plus
+neutral. Second, the task is multi-label, since one comment can express, for
+example, both \emph{admiration} and \emph{amusement}. Third, the label
+distribution is extremely skewed; in the training set \emph{neutral} appears
+14{,}219 times while \emph{grief} appears 77 times.
+
+A recurring question for practitioners is whether a sequential deep model
+that reads word order is worth its cost over a fast linear model on word
+statistics. The literature we reviewed (Section~\ref{sec:related}) reports
+large accuracy gains for LSTMs on small, balanced, single-label datasets, but
+these numbers do not transfer directly to a skewed multi-label setting.
+
+This paper compares the two families under identical conditions. Our
+contributions are:
+\begin{itemize}
+\item A controlled comparison of TF-IDF with One-vs-Rest Logistic Regression
+and an embedding-based BiLSTM on GoEmotions, using the same cleaned text,
+official splits, threshold-tuning procedure and metrics.
+\item A from-scratch NumPy implementation of the BiLSTM (forward pass,
+back-propagation through time and Adam), verified by numerical gradient
+checking, with no deep-learning framework.
+\item An analysis beyond a single score: per-emotion F1, behaviour on rare
+emotions and negated sentences, statistical significance, computational cost,
+model agreement, failure cases, and an ablation of stop-word removal that
+changes the conclusion.
+\end{itemize}
+
+%=====================================================================
+\section{Related Work}\label{sec:related}
+%=====================================================================
+\subsection{Sequence Models for Emotion Detection}
+Ravindran \emph{et al.}~\cite{ravindran2024} used an embedding layer followed
+by an LSTM for emotion recognition in code-mixed Hindi--English
+conversations at SemEval-2024 Task~10, with dropout to limit memorisation, and
+found the LSTM more effective than their BERT and GloVe-based variants. A study in
+the International Journal of Computer Techniques~\cite{bilstm2025} showed that
+reading a sentence in both directions with a Bi-LSTM captures meaning better
+than a unidirectional network. Sivasrinu \emph{et al.}~\cite{sivasrinu2026}
+combined Word2Vec (CBOW) embeddings with a Bi-LSTM and argued that this pairing
+handles context-dependent words that defeat frequency-based features. Sahani and
+Firos~\cite{sahani2026} stacked recurrent layers (BiLSTM and GRU) over BERT
+embeddings and reported that recurrent layers remain effective at capturing
+both short- and long-range emotional cues.
+
+These works motivated our Pair~1 design: a trainable embedding layer, a
+bidirectional LSTM, and dropout. Unlike~\cite{sivasrinu2026,sahani2026} we use
+no pre-trained embeddings, which isolates what the recurrent architecture
+learns from the task data alone.
+
+\subsection{Traditional Machine Learning with TF-IDF}
+Black and Shakir~\cite{black2025} compared nine classical classifiers using
+Bag-of-Words and TF-IDF features against a fine-tuned DistilBERT for emotion
+classification on edge hardware, and found that TF-IDF with a classical model
+gives strong accuracy at a fraction of the inference cost. Muhali~\cite{muhali2024}
+evaluated Na\"ive Bayes and Logistic Regression on a six-emotion Kaggle dataset
+of 21{,}459 texts; Logistic Regression reached 89\% accuracy against 77\% for
+Na\"ive Bayes, and the author stressed that class imbalance requires metrics
+beyond accuracy. Alfarizi \emph{et al.}~\cite{alfarizi2022} compared an LSTM
+with a TF-IDF LinearSVC on 18{,}000 texts and reported 97.5\% and 89\% accuracy
+respectively. Raza \emph{et al.}~\cite{raza2023} built an emotion-driven
+behaviour model for intelligent agents from Twitter data, where a CNN--LSTM
+reached 92\% average accuracy and BERT 55\%.
+
+\subsection{Positioning}
+Most of these studies use six balanced, mutually exclusive classes and report
+accuracy, where the LSTM advantage is large~\cite{alfarizi2022,raza2023}. We
+test whether that advantage holds in a 28-label, highly imbalanced,
+multi-label setting, following~\cite{muhali2024} in judging models by
+micro- and macro-averaged F1 rather than accuracy, and following
+\cite{black2025} in reporting training and inference cost next to quality.
+
+%=====================================================================
+\section{Dataset and Preparation}
+%=====================================================================
+\subsection{Source and Labels}
+GoEmotions~\cite{demszky2020} is a corpus of English Reddit comments released
+by Google Research, each annotated by raters with one or more of 27 emotion
+categories or \emph{neutral}. We use the official filtered release, which
+keeps comments where at least two raters agreed on a label and provides fixed
+splits (Table~\ref{tab:data}). The raw corpus contains 58{,}009 comments; the
+filtered release has 54{,}263. Names and religions were masked by the dataset
+authors as \texttt{[NAME]} and \texttt{[RELIGION]}.
+
+\begin{table}[t]
+\caption{GoEmotions Splits Used (Official Filtered Release)}
+\label{tab:data}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+ & Train & Validation & Test \\
+\midrule
+Comments & 43{,}410 & 5{,}426 & 5{,}427 \\
+Multi-label comments & 16.4\% & 16.2\% & 15.4\% \\
+Empty after cleaning & 109 & 12 & 19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:dist} shows the label frequencies. They span more than two
+orders of magnitude, and six emotions have fewer than 60 test examples
+(e.g.\ \emph{grief}: 6, \emph{relief}: 11, \emph{pride}: 16), so their test F1
+scores are noisy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/label_distribution.png}
+\caption{Number of training comments carrying each label (log scale).}
+\label{fig:dist}
+\end{figure}
+
+\subsection{Preprocessing}
+Both pairs use the same pipeline, implemented once in
+\texttt{data\_prep.py}:
+\begin{enumerate}
+\item Lower-case the text and remove URLs.
+\item Replace the \texttt{[NAME]}/\texttt{[RELIGION]} masks with single tokens
+and expand the contraction \emph{n't} to \emph{not}.
+\item Remove characters other than letters and apostrophes, then collapse
+spaces.
+\item Remove English stop words (scikit-learn list), \emph{except} negations
+and intensifiers such as \emph{not}, \emph{no}, \emph{never}, \emph{very},
+\emph{but}, because they change the emotion expressed.
+\item Encode the label set of each comment as a 28-dimensional binary vector.
+\end{enumerate}
+After cleaning, comments average 6.6 tokens (95th percentile 13, maximum 32).
+The dataset has no missing labels; the 140 comments that become empty after
+cleaning are kept and receive a single out-of-vocabulary token in the BiLSTM.
+
+\subsection{Splitting and Imbalance}
+Our proposal planned a fresh 70/15/15 split. We instead used the official
+80/10/10 split so that our scores are directly comparable to the published
+baseline~\cite{demszky2020}; the test set was used once, for final evaluation.
+Imbalance is handled in three ways: class-balanced loss weights for Logistic
+Regression, per-emotion decision thresholds tuned on the validation set for
+both models (Section~\ref{sec:thresh}), and macro-F1 as the primary metric.
+
+%=====================================================================
+\section{Methodology}
+%=====================================================================
+\subsection{Pair 2: TF-IDF and One-vs-Rest Logistic Regression}
+Each comment is mapped to a TF-IDF vector over word unigrams and bigrams.
+The weight of term $t$ in document $d$ is
+\begin{equation}
+w_{t,d} = \bigl(1+\log \mathrm{tf}_{t,d}\bigr)\cdot
+\Bigl(\log\frac{1+N}{1+\mathrm{df}_t}+1\Bigr),
+\end{equation}
+with sublinear term frequency, followed by $\ell_2$ row normalisation. The
+vocabulary is fitted on the training split only, keeping terms that occur in at
+least two comments (31{,}319 features).
+
+Because labels are not mutually exclusive, we train 28 independent binary
+classifiers (One-vs-Rest). For emotion $k$,
+\begin{equation}
+P(y_k = 1 \mid \mathbf{x}) = \sigma(\mathbf{w}_k^{\top}\mathbf{x} + b_k),
+\end{equation}
+fitted by minimising class-weighted log-loss with an $\ell_2$ penalty of
+strength $1/C$. Class weights are inversely proportional to label frequency, so
+a missed \emph{grief} comment costs far more than a missed \emph{neutral} one.
+We chose $C$ from $\{0.25, 0.5, 1, 2, 4\}$ by validation macro-F1; $C=1$ was
+best (0.485).
+
+\emph{Why it fits:} comments are short, and many emotions are signalled by
+a few cue words (\emph{thanks} for gratitude, \emph{sorry} for remorse) that a
+linear model over word weights captures directly. The model is also
+interpretable: the largest coefficients per emotion are readable cue words.
+
+\subsection{Pair 1: Word Embeddings and Bidirectional LSTM}
+Words are mapped to integer ids using a training-set vocabulary of words seen
+at least twice (12{,}817 entries including padding and unknown), sequences are
+truncated or padded to 30 tokens, and each id is looked up in a trainable
+100-dimensional embedding matrix. An LSTM~\cite{hochreiter1997} with hidden
+size $H=64$ updates its state at step $t$ as
+\begin{align}
+[\mathbf{i}_t;\mathbf{f}_t;\mathbf{o}_t] &=
+\sigma\bigl(W_{\{i,f,o\}}[\mathbf{x}_t;\mathbf{h}_{t-1}] + \mathbf{b}_{\{i,f,o\}}\bigr),\\
+\mathbf{g}_t &= \tanh\bigl(W_g[\mathbf{x}_t;\mathbf{h}_{t-1}] + \mathbf{b}_g\bigr),\\
+\mathbf{c}_t &= \mathbf{f}_t\odot\mathbf{c}_{t-1} + \mathbf{i}_t\odot\mathbf{g}_t,\qquad
+\mathbf{h}_t = \mathbf{o}_t\odot\tanh(\mathbf{c}_t).
+\end{align}
+The forget-gate bias is initialised to 1. One LSTM reads the comment left to
+right and a second reads it right to left; their states are concatenated into
+$[\overrightarrow{\mathbf{h}}_t;\overleftarrow{\mathbf{h}}_t]\in\mathbb{R}^{128}$.
+Padded positions leave the state unchanged. Max-pooling over time keeps, for
+each dimension, the strongest activation anywhere in the comment. After dropout
+($p=0.3$), a dense layer with sigmoid outputs gives an independent probability
+for each of the 28 emotions. The loss is binary cross-entropy summed over
+emotions and averaged over the batch.
+
+\emph{Why it fits:} unlike the bag-of-words model, the BiLSTM sees word order,
+so it can in principle model negation scope (\emph{not happy}), and its dense
+embeddings let rare words borrow strength from similar words. The sigmoid
+output layer handles the multi-label targets directly, as planned in our
+proposal.
+
+\subsection{Decision Thresholds and Evaluation}\label{sec:thresh}
+Both models output 28 probabilities. A fixed 0.5 cut-off almost never fires
+for rare emotions, so for each emotion we choose the threshold in
+$[0.05, 0.94]$ that maximises its F1 on the \emph{validation} set and freeze
+it. If no emotion passes its threshold, the most probable one is assigned,
+because every GoEmotions comment has at least one label. We report micro-F1
+(pooled over all label decisions, dominated by frequent labels), macro-F1
+(unweighted mean of the 28 per-emotion F1 scores, our primary metric),
+exact-match accuracy (all 28 decisions correct), training time and
+inference time.
+
+%=====================================================================
+\section{Implementation Details}
+%=====================================================================
+All code is Python~3. The shared preprocessing, threshold tuning and metrics
+live in two modules imported by both training scripts, so differences in
+results come from the models alone.
+
+\emph{Logistic Regression} uses scikit-learn~\cite{pedregosa2011}
+(\texttt{TfidfVectorizer}, \texttt{LogisticRegression} with the
+\texttt{liblinear} solver, \texttt{OneVsRestClassifier}).
+
+\emph{BiLSTM} is written from scratch in NumPy (\texttt{lstm\_numpy.py},
+about 250 lines). The backward pass implements back-propagation through time,
+including the masked state carry for padding and the gradient routing through
+max-pooling; embedding gradients are scattered with \texttt{np.add.at}. We
+verified it with a central-difference gradient check on a small float64 model,
+with a maximum relative error of $2.2\times10^{-6}$. Training uses
+Adam~\cite{kingma2015} with global gradient-norm clipping. To speed up the
+Python time loop, mini-batches group comments of similar length and each batch
+is trimmed to its longest comment. Training stops when validation macro-F1
+has not improved for three epochs, and the weights from the best epoch are
+restored. Table~\ref{tab:hyper} lists the configuration.
+
+\begin{table}[t]
+\caption{Hyper-parameters}
+\label{tab:hyper}
+\centering
+\begin{tabular}{ll}
+\toprule
+\multicolumn{2}{l}{\textbf{TF-IDF + Logistic Regression}} \\
+n-grams / min.\ doc.\ freq.\ & (1,2) / 2 \\
+Features & 31{,}319 (max 50{,}000) \\
+Regularisation $C$ & 1.0 (validation search) \\
+Class weights & balanced \\
+\midrule
+\multicolumn{2}{l}{\textbf{BiLSTM (NumPy)}} \\
+Embedding / hidden size & 100 / 64 per direction \\
+Max.\ length / vocabulary & 30 / 12{,}817 \\
+Dropout & 0.3 (after pooling) \\
+Optimiser & Adam, lr $2{\times}10^{-3}$, clip 5.0 \\
+Batch / max.\ epochs / patience & 64 / 12 / 3 \\
+Trainable parameters & 1{,}369{,}792 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All experiments ran on a 2-core CPU with 8~GB of RAM and no GPU, and all
+random seeds are fixed. A single script (\texttt{run\_all.sh}) regenerates
+every number and figure in this paper.
+
+%=====================================================================
+\section{Results and Analysis}
+%=====================================================================
+\subsection{Overall Performance}
+Table~\ref{tab:main} gives the test results. Logistic Regression is better on
+both F1 averages, by 6.4 points macro and 2.8 points micro. To check that the
+macro-F1 gap is not a sampling artefact, we drew 1{,}000 paired bootstrap
+resamples of the test comments: the 95\% confidence interval of the difference
+is $[0.042, 0.085]$ and no resample favoured the BiLSTM. For reference, the
+fine-tuned BERT baseline of~\cite{demszky2020} reports a macro-F1 of 0.46 on
+the same split, so a well-regularised linear model with tuned thresholds comes
+close to it here.
+
+\begin{table}[t]
+\caption{Test Results (5{,}427 Comments, 28 Labels)}
+\label{tab:main}
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Metric & TF-IDF + LogReg & BiLSTM \\
+\midrule
+Macro-F1 & \textbf{0.454} & 0.390 \\
+Micro-F1 & \textbf{0.530} & 0.502 \\
+Weighted-F1 & \textbf{0.529} & 0.502 \\
+Macro P / R & \textbf{0.441} / \textbf{0.494} & 0.397 / 0.407 \\
+Micro P / R & \textbf{0.467} / \textbf{0.613} & 0.447 / 0.571 \\
+Exact-match accuracy & 0.340 & \textbf{0.346} \\
+Labels predicted per comment & 1.53 & 1.49 \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize P = precision, R = recall. True labels per comment: 1.17.}
+\end{tabular}
+\end{table}
+
+Exact-match accuracy is almost identical (0.340 vs.\ 0.346). The two models
+get different comments right, though: both are exactly right on 24.3\% of
+test comments, only Logistic Regression on 9.7\%, only the BiLSTM on 10.3\%,
+and neither on 55.7\%. This shows that accuracy-style metrics can hide large
+differences in per-emotion quality. Both models predict about 1.5 labels per
+comment against 1.17 true labels, because thresholds tuned for per-emotion F1
+favour recall.
+
+\subsection{Per-Emotion Behaviour}
+Fig.~\ref{fig:perlabel} breaks macro-F1 down by emotion. The BiLSTM is
+better or equal on six emotions (\emph{anger}, \emph{caring}, \emph{disgust},
+\emph{gratitude}, \emph{joy}, \emph{sadness}) and loses most on rare and
+question-driven ones. Grouping the ten emotions with fewer than 1{,}000
+training examples, mean F1 is 0.425 for Logistic Regression and 0.302 for the
+BiLSTM. For the other 18 it is 0.470 against 0.438, so most of the macro gap
+comes from rare emotions. The BiLSTM never predicts \emph{grief}
+correctly (F1 = 0 vs.\ 0.571), with only 77 training examples to learn from.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/per_emotion_f1.png}
+\caption{Test F1 per emotion, ordered from most to least frequent in training.}
+\label{fig:perlabel}
+\end{figure*}
+
+Fig.~\ref{fig:freq} makes this dependence explicit. Across emotions, the
+correlation between F1 and log training frequency is 0.55 for the BiLSTM but
+only 0.28 for Logistic Regression. The linear model needs only a handful of
+distinctive cue words per class, whereas the BiLSTM must learn embeddings and
+recurrent weights from the same few examples. Fig.~\ref{fig:curves} shows the
+consequence: validation loss is lowest at epoch 4 and rises afterwards while
+training loss keeps falling, and validation macro-F1 peaks at epoch 5.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/f1_vs_frequency.png}
+\caption{Per-emotion test F1 against the number of training examples.}
+\label{fig:freq}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/lstm_learning_curves.png}
+\caption{BiLSTM training curves. Validation loss rises after epoch 4 while
+training loss keeps falling (overfitting); the weights from the best
+validation macro-F1 epoch (5) are kept.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{Negation}
+We expected word order to help the BiLSTM on negated comments. On the 1{,}094
+test comments that contain a negation word, however, Logistic Regression
+still leads (macro-F1 0.397 vs.\ 0.327; micro-F1 0.456 vs.\ 0.417). Because
+bigrams such as \emph{not good} are explicit TF-IDF features, the linear
+model already captures the most common short-range negations.
+
+\subsection{Ablation: Removing Stop Words}
+Our proposal specified stop-word removal for both models. The scikit-learn
+stop list also removes \emph{what}, \emph{why}, \emph{how} and \emph{who},
+which are strong cues for \emph{curiosity} and \emph{confusion}. We therefore
+retrained both models without stop-word removal (Table~\ref{tab:ablation}).
+
+\begin{table}[t]
+\caption{Ablation: Stop Words Removed vs.\ Kept (Test Set)}
+\label{tab:ablation}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Macro-F1} & \multicolumn{2}{c}{Micro-F1} \\
+Model & removed & kept & removed & kept \\
+\midrule
+TF-IDF + LogReg & 0.454 & 0.445 & 0.530 & 0.534 \\
+BiLSTM & 0.390 & 0.434 & 0.502 & 0.522 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Keeping stop words leaves Logistic Regression essentially unchanged but
+raises the BiLSTM by 4.4 macro-F1 points, shrinking the gap from 6.4 to
+about 1.1 points. \emph{Curiosity} F1 rises from 0.142 to 0.326 for the
+BiLSTM (and from 0.248 to 0.412 for Logistic Regression). The lesson is
+that preprocessing designed for bag-of-words models removes exactly the
+function words a sequence model uses to read structure, so the
+preprocessing has to match the model family for a fair comparison.
+
+\subsection{Computational Cost}
+Table~\ref{tab:cost} compares the cost of the two models. The final
+Logistic Regression fit takes 4.2\,s; the BiLSTM takes 227\,s for 8 epochs,
+about 54 times longer, and has 1.37\,M parameters against 0.88\,M weights for
+the 28 linear classifiers. Batch inference on the whole test set is also
+faster for the linear model. For a single sentence, our BiLSTM is faster
+(0.36\,ms vs.\ 3.0\,ms), but this reflects the fixed overhead of
+scikit-learn's vectoriser on one input rather than the models themselves.
+
+\begin{table}[t]
+\caption{Computational Cost (2-Core CPU)}
+\label{tab:cost}
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+& TF-IDF + LogReg & BiLSTM \\
+\midrule
+Training time & 4.2 s & 227 s (8 ep.) \\
+Test-set inference & 0.01 s & 0.28 s \\
+Single sentence & 3.0 ms & 0.36 ms \\
+Parameters & 0.88 M & 1.37 M \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize Wall-clock times vary by about 20\% between runs.}
+\end{tabular}
+\end{table}
+
+\subsection{Failure Cases}
+Table~\ref{tab:fail} shows representative errors. The BiLSTM produces fewer
+spurious extra labels on short, formulaic comments (\emph{Thanks for the good
+news!}), where Logistic Regression fires on every positive word. Logistic
+Regression is more reliable on hedged or neutral statements that contain
+emotionally loaded words, where the BiLSTM over-interprets
+(\emph{Possibly, but not if it actually succedes} [sic]). Many shared errors involve
+mixed emotions or debatable gold labels: an apology followed by a compliment
+is labelled only \emph{sadness}, and an enthusiastic sports comment only
+\emph{excitement} although \emph{optimism} is arguably present. GoEmotions
+annotators also disagreed on such comments~\cite{demszky2020}, which caps
+attainable scores.
+
+\begin{table}[t]
+\caption{Representative Test Errors}
+\label{tab:fail}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.35cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\toprule
+Comment & Gold & LogReg & BiLSTM \\
+\midrule
+Thanks for the good news! & gratitude & admiration, gratitude, joy & gratitude \\
+I feel you mate & neutral & caring, sadness & neutral \\
+Possibly, but not if it actually succedes & neutral & neutral & disappointment, disapproval, neutral \\
+i mean, yeah tbh. & approval, neutral & approval, neutral & neutral \\
+I'm really sorry about your situation :( Although I love the names \ldots & sadness & love, remorse & remorse \\
+Kings fan here, good luck to you guys! \ldots & excitement & admiration, optimism & admiration, approval, optimism \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Discussion and Conclusion}
+%=====================================================================
+On GoEmotions, a carefully tuned TF-IDF Logistic Regression outperformed a
+BiLSTM trained from scratch, especially on rare emotions, while training about
+50 times faster and offering interpretable cue words. This contrasts with the
+large LSTM gains reported on small, balanced, single-label
+datasets~\cite{alfarizi2022,raza2023} and supports the efficiency argument
+of~\cite{black2025}. The BiLSTM's strengths are fewer spurious labels on
+short formulaic comments, a slightly higher exact-match rate, and parity or
+better on six frequent emotions. When it is fed text it can actually use
+(stop words kept), it comes within about one macro-F1 point of the linear
+model.
+
+\textbf{Limitations.} (i) The BiLSTM uses no pre-trained embeddings, which the
+reviewed works~\cite{sivasrinu2026,sahani2026} rely on; it is therefore a
+lower bound for the architecture. (ii) Hyper-parameters of the BiLSTM were
+not searched extensively because of CPU-only training. (iii) Rare emotions
+have 6--56 test examples, so their F1 values have high variance. (iv) Each
+model was trained with a single seed.
+
+\textbf{Future work.} Initialising the embedding layer with pre-trained GloVe
+or Word2Vec vectors should help rare emotions most. Loss re-weighting or
+focal loss could do for the BiLSTM what class weights do for Logistic
+Regression. A fine-tuned transformer such as DistilBERT would show how much
+headroom contextual pre-training offers over both models. A simple ensemble
+of the two models is also promising, given that each is uniquely correct on
+about 10\% of comments.
+
+\section*{Code Availability}
+Source code, trained-model outputs and instructions to reproduce all results:
+\url{https://github.com/YOUR-ACCOUNT/emotion-detection}
+
+%=====================================================================
+\begin{thebibliography}{99}
+\bibitem{demszky2020}
+D.~Demszky, D.~Movshovitz-Attias, J.~Ko, A.~Cowen, G.~Nemade, and S.~Ravi,
+``GoEmotions: A dataset of fine-grained emotions,'' in \emph{Proc. 58th Annu.
+Meeting Assoc. Comput. Linguistics (ACL)}, 2020, pp.~4040--4054.
+
+\bibitem{ravindran2024}
+V.~Ravindran, S.~B.~G, A.~Jetti, R.~Sivanaiah, A.~D.~S, M.~T~T, and M.~R~S,
+``TECHSSN at SemEval-2024 Task 10: LSTM-based approach for emotion detection
+in multilingual code-mixed conversations,'' in \emph{Proc. 18th Int. Workshop
+Semantic Evaluation (SemEval-2024)}, Mexico City, Mexico, 2024, pp.~763--769.
+
+\bibitem{bilstm2025}
+``Bi-LSTM model for emotion recognition,'' \emph{Int. J. Comput. Techniques},
+2025.
+
+\bibitem{sivasrinu2026}
+N.~Sivasrinu, P.~D.~Prasad, and S.~K.~Duvvuri, ``Contextual emotion
+classification in text using hybrid Word2Vec-BiLSTM deep learning
+architecture,'' \emph{Int. J. Innovative Sci. Res. Technol. (IJISRT)}, 2026.
+
+\bibitem{sahani2026}
+Sahani and Firos, ``An enhanced hybrid BERT--BiLSTM--GRU model for text-based
+emotion detection,'' \emph{Int. J. Comput. Inf. Syst. Ind. Manage. Appl.}, 2026.
+
+\bibitem{black2025}
+J.~T.~Black and M.~Z.~Shakir, ``Emotion on the edge: An evaluation of feature
+representations and machine learning models,'' \emph{Natural Lang. Process.
+J.}, vol.~10, Art.~no.~100127, 2025.
+
+\bibitem{muhali2024}
+Muhali, ``Analysis of models and dataset used for predicting emotion in
+text,'' \emph{Int. J. Intell. Syst. Appl. Eng.}, 2024.
+
+\bibitem{alfarizi2022}
+M.~I.~Alfarizi, L.~Syafaah, and M.~Lestandy, ``Emotional text classification
+using TF-IDF (term frequency-inverse document frequency) and LSTM (long
+short-term memory),'' \emph{JUITA: J. Informatika}, vol.~10, no.~2,
+pp.~225--232, 2022.
+
+\bibitem{raza2023}
+M.~A.~Raza, M.~S.~Farooq, A.~Khelifi, and A.~Alvi, ``Emotion-oriented behavior
+model using deep learning,'' arXiv:2311.14674, 2023.
+
+\bibitem{hochreiter1997}
+S.~Hochreiter and J.~Schmidhuber, ``Long short-term memory,'' \emph{Neural
+Comput.}, vol.~9, no.~8, pp.~1735--1780, 1997.
+
+\bibitem{kingma2015}
+D.~P.~Kingma and J.~Ba, ``Adam: A method for stochastic optimization,'' in
+\emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2015.
+
+\bibitem{pedregosa2011}
+F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,''
+\emph{J. Mach. Learn. Res.}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}

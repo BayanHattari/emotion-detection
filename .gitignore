@@ -2,3 +2,7 @@ __pycache__/
 data/processed/
 *.pyc
 .ipynb_checkpoints/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.png

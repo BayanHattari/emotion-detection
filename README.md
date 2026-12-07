@@ -54,7 +54,7 @@ python src/train_lstm.py
 python src/analyze.py
 ```
 
-All random seeds are fixed (42), so results are reproducible run to run on the same machine.
+All random seeds are fixed (42): re-running reproduces every metric exactly. Wall-clock timings vary slightly between runs and machines.
 
 ## Design decisions (short version)
 
