@@ -1,0 +1,4 @@
+__pycache__/
+data/processed/
+*.pyc
+.ipynb_checkpoints/
