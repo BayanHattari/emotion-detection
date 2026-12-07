@@ -1,0 +1,21 @@
+TF-IDF features: 50000
+C=0.25  val macro-F1=0.4825
+C=0.5   val macro-F1=0.4893
+C=1.0   val macro-F1=0.4891
+C=2.0   val macro-F1=0.4904
+C=4.0   val macro-F1=0.4852
+{
+  "micro_f1": 0.5337082412800428,
+  "macro_f1": 0.44535855651078843,
+  "weighted_f1": 0.5391542844646043,
+  "micro_precision": 0.46305762081784385,
+  "micro_recall": 0.629799336388055,
+  "macro_precision": 0.4251866182390773,
+  "macro_recall": 0.4882147913865103,
+  "subset_accuracy": 0.3228302929795467,
+  "best_C": 2.0,
+  "n_features": 50000,
+  "train_time_s": 5.850459590000014,
+  "test_time_s": 0.012162186999944424,
+  "single_sentence_ms": 2.610143079999716
+}

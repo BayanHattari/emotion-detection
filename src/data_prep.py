@@ -40,7 +40,7 @@ NON_ALPHA_RE = re.compile(r"[^a-z' ]+")
 SPACES_RE = re.compile(r"\s+")
 
 
-def clean_text(text: str) -> str:
+def clean_text(text: str, remove_stop_words: bool = True) -> str:
     """Normalise one Reddit comment into a space-separated token string."""
     t = text.lower()
     t = URL_RE.sub(" ", t)
@@ -48,7 +48,8 @@ def clean_text(text: str) -> str:
     t = t.replace("n't", " not")                                   # don't -> do not
     t = NON_ALPHA_RE.sub(" ", t)
     t = t.replace("'", "")
-    tokens = [w for w in SPACES_RE.split(t) if w and w not in STOP_WORDS]
+    tokens = [w for w in SPACES_RE.split(t)
+              if w and not (remove_stop_words and w in STOP_WORDS)]
     return " ".join(tokens)
 
 
@@ -64,6 +65,8 @@ def load_split(name: str) -> pd.DataFrame:
     df = pd.read_csv(os.path.join(RAW, f"{name}.tsv"), sep="\t", header=None,
                      names=["text", "labels", "id"], quoting=3)
     df["clean"] = df["text"].astype(str).map(clean_text)
+    # ablation variant: same cleaning but stop words kept (used in Section VI of the paper)
+    df["clean_keep"] = df["text"].astype(str).map(lambda x: clean_text(x, remove_stop_words=False))
     return df
 
 
@@ -78,6 +81,7 @@ def main():
                             multi_label_pct=float((Y.sum(1) > 1).mean() * 100))
         with open(os.path.join(OUT, f"{split}.pkl"), "wb") as f:
             pickle.dump({"text": df["text"].tolist(), "clean": df["clean"].tolist(),
+                         "clean_keep": df["clean_keep"].tolist(),
                          "Y": Y, "emotions": EMOTIONS}, f)
         print(f"{split:5s}: {len(df):6d} samples | {empty} empty after cleaning | "
               f"{stats[split]['multi_label_pct']:.1f}% multi-label")

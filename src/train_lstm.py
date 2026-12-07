@@ -11,6 +11,7 @@ validation -> evaluate once on test.
 Run:  python src/train_lstm.py            (about 15-25 min on a laptop CPU)
 """
 import os
+import argparse
 import json
 import time
 import pickle
@@ -71,12 +72,18 @@ def predict_proba(model, X):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--keep-stopwords", action="store_true",
+                    help="ablation: use text with stop words kept")
+    args = ap.parse_args()
+    field = "clean_keep" if args.keep_stopwords else "clean"
+    suffix = "_keepstop" if args.keep_stopwords else ""
     cfg = CONFIG
     print(f"gradient check (max relative error): {gradient_check():.1e}")
     tr, dv, te = load("train"), load("dev"), load("test")
     emotions = tr["emotions"]
-    vocab = build_vocab(tr["clean"], cfg["min_freq"])
-    Xtr, Xdv, Xte = (encode(d["clean"], vocab, cfg["max_len"]) for d in (tr, dv, te))
+    vocab = build_vocab(tr[field], cfg["min_freq"])
+    Xtr, Xdv, Xte = (encode(d[field], vocab, cfg["max_len"]) for d in (tr, dv, te))
     Ytr = tr["Y"].astype(np.float32)
     print(f"vocabulary: {len(vocab) + 2} tokens | OOV rate test: "
           f"{(Xte == 1).sum() / (Xte > 0).sum():.2%}")
@@ -137,10 +144,10 @@ def main():
     print(json.dumps({k: v for k, v in res.items() if not isinstance(v, (dict, list))}, indent=2))
 
     os.makedirs(RES, exist_ok=True)
-    with open(os.path.join(RES, "lstm_results.json"), "w") as f:
+    with open(os.path.join(RES, f"lstm_results{suffix}.json"), "w") as f:
         json.dump(res, f, indent=2)
-    np.save(os.path.join(RES, "lstm_test_probs.npy"), p_te)
-    np.save(os.path.join(RES, "lstm_test_pred.npy"), y_pred)
+    np.save(os.path.join(RES, f"lstm_test_probs{suffix}.npy"), p_te)
+    np.save(os.path.join(RES, f"lstm_test_pred{suffix}.npy"), y_pred)
 
 
 if __name__ == "__main__":

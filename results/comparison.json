@@ -1,0 +1,91 @@
+{
+  "logreg": {
+    "micro_f1": 0.5299624188588999,
+    "macro_f1": 0.45380988550595175,
+    "weighted_f1": 0.5293250745992752,
+    "micro_precision": 0.4668914038044787,
+    "micro_recall": 0.6127350292305261,
+    "macro_precision": 0.4409573863780816,
+    "macro_recall": 0.4938134680213509,
+    "subset_accuracy": 0.33996683250414594,
+    "train_time_s": 4.23536470199997,
+    "test_time_s": 0.010289074000013443,
+    "single_sentence_ms": 3.0139695700000857,
+    "n_params": 876960
+  },
+  "lstm": {
+    "micro_f1": 0.5019079997224728,
+    "macro_f1": 0.389509102464466,
+    "weighted_f1": 0.5015392002806345,
+    "micro_precision": 0.4474270163285502,
+    "micro_recall": 0.5714962869331648,
+    "macro_precision": 0.3973195397490984,
+    "macro_recall": 0.4066151375672038,
+    "subset_accuracy": 0.345679012345679,
+    "train_time_s": 227.03424826300005,
+    "test_time_s": 0.2774731700000075,
+    "single_sentence_ms": 0.3584296650001306,
+    "n_params": 1369792,
+    "best_epoch": 5
+  },
+  "macro_f1_diff_lr_minus_lstm_95ci": [
+    0.04212166032525509,
+    0.08523594108689803
+  ],
+  "bootstrap_p_lr_not_better": 0.0,
+  "agreement": {
+    "both_exact": 0.24304403906393957,
+    "only_lr_exact": 0.09692279344020638,
+    "only_lstm_exact": 0.10263497328173946,
+    "neither_exact": 0.5573981942141146
+  },
+  "rare_emotions": [
+    "desire",
+    "disgust",
+    "embarrassment",
+    "excitement",
+    "fear",
+    "grief",
+    "nervousness",
+    "pride",
+    "relief",
+    "remorse"
+  ],
+  "mean_f1_rare": {
+    "logreg": 0.42478187589191163,
+    "lstm": 0.3018273296081868
+  },
+  "mean_f1_frequent": {
+    "logreg": 0.4699365575137517,
+    "lstm": 0.43822119849573216
+  },
+  "lstm_wins": [
+    "anger",
+    "caring",
+    "disgust",
+    "gratitude",
+    "joy",
+    "sadness"
+  ],
+  "corr_f1_logfreq": {
+    "logreg": 0.28321978224145444,
+    "lstm": 0.5493431300717933
+  },
+  "ablation_keep_stopwords": {
+    "logreg": {
+      "micro_f1": 0.5337082412800428,
+      "macro_f1": 0.44535855651078843
+    },
+    "lstm": {
+      "micro_f1": 0.5218654857459175,
+      "macro_f1": 0.4338893885768852
+    }
+  },
+  "negation_subset": {
+    "n": 1094,
+    "logreg_macro_f1": 0.39678848177911696,
+    "lstm_macro_f1": 0.3267559081297536,
+    "logreg_micro_f1": 0.4563630593462393,
+    "lstm_micro_f1": 0.41669281455914653
+  }
+}

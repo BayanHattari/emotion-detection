@@ -8,6 +8,7 @@ The regularisation strength C is chosen on the validation split by macro-F1.
 Run:  python src/train_logreg.py
 """
 import os
+import argparse
 import json
 import time
 import pickle
@@ -37,13 +38,19 @@ def build_model(C):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--keep-stopwords", action="store_true",
+                    help="ablation: use text with stop words kept")
+    args = ap.parse_args()
+    field = "clean_keep" if args.keep_stopwords else "clean"
+    suffix = "_keepstop" if args.keep_stopwords else ""
     tr, dv, te = load("train"), load("dev"), load("test")
     emotions = tr["emotions"]
 
     vec = TfidfVectorizer(ngram_range=(1, 2), min_df=2, max_features=50000,
                           sublinear_tf=True)
-    Xtr = vec.fit_transform(tr["clean"])      # fit on train only
-    Xdv, Xte = vec.transform(dv["clean"]), vec.transform(te["clean"])
+    Xtr = vec.fit_transform(tr[field])      # fit on train only
+    Xdv, Xte = vec.transform(dv[field]), vec.transform(te[field])
     print(f"TF-IDF features: {Xtr.shape[1]}")
 
     # ---- hyper-parameter search on validation ----
@@ -68,7 +75,7 @@ def main():
 
     # single-sentence latency (vectorise + predict), averaged over 200 comments
     t0 = time.perf_counter()
-    for s in te["clean"][:200]:
+    for s in te[field][:200]:
         model.predict_proba(vec.transform([s]))
     single_ms = (time.perf_counter() - t0) / 200 * 1000
 
@@ -88,10 +95,10 @@ def main():
     res["top_words"] = top
 
     os.makedirs(RES, exist_ok=True)
-    with open(os.path.join(RES, "logreg_results.json"), "w") as f:
+    with open(os.path.join(RES, f"logreg_results{suffix}.json"), "w") as f:
         json.dump(res, f, indent=2)
-    np.save(os.path.join(RES, "logreg_test_probs.npy"), p_te)
-    np.save(os.path.join(RES, "logreg_test_pred.npy"), y_pred)
+    np.save(os.path.join(RES, f"logreg_test_probs{suffix}.npy"), p_te)
+    np.save(os.path.join(RES, f"logreg_test_pred{suffix}.npy"), y_pred)
 
 
 if __name__ == "__main__":

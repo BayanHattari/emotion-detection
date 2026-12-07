@@ -1,0 +1,1005 @@
+{
+  "lstm_right_lr_wrong": [
+    {
+      "text": "It's wonderful because it's awful. At not with.",
+      "true": [
+        "admiration"
+      ],
+      "logreg": [
+        "admiration",
+        "disapproval",
+        "disgust"
+      ],
+      "lstm": [
+        "admiration"
+      ]
+    },
+    {
+      "text": "Imagine having to pretend you didn't edit your link. The inferiority is dripping off you.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "disappointment",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "\"\"\"We need more content.\"\" \"\"OK. here's some ballerina shoes.\"\"\"",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "approval",
+        "caring",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "It's real and it plays SO OFTEN I CAN'T STAND IT!!",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "disapproval",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Thanks for the good news!",
+      "true": [
+        "gratitude"
+      ],
+      "logreg": [
+        "admiration",
+        "gratitude",
+        "joy"
+      ],
+      "lstm": [
+        "gratitude"
+      ]
+    },
+    {
+      "text": "I feel you mate",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "caring",
+        "sadness"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "You could still pay them... Just saying.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "annoyance",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Ghost them. It\u2019ll drive them crazy and give you the satisfaction",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "excitement",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Wow that\u2019s scary, she\u2019s so young and healthy. I hate that. ",
+      "true": [
+        "fear"
+      ],
+      "logreg": [
+        "fear",
+        "surprise"
+      ],
+      "lstm": [
+        "fear"
+      ]
+    },
+    {
+      "text": "Exactly, but I guess I've gotten used to people forgetting the club exists haha",
+      "true": [
+        "amusement"
+      ],
+      "logreg": [
+        "amusement",
+        "approval"
+      ],
+      "lstm": [
+        "amusement"
+      ]
+    },
+    {
+      "text": "Did they really have overhead projectors in the late 00s/early 10s? If so, how underfunded was your school?",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "curiosity",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Wow what a disappointing game. Wish we would have showed up",
+      "true": [
+        "disappointment"
+      ],
+      "logreg": [
+        "desire",
+        "disappointment",
+        "surprise"
+      ],
+      "lstm": [
+        "disappointment"
+      ]
+    },
+    {
+      "text": "Nah, he's much smarter than I am about soccer.",
+      "true": [
+        "admiration"
+      ],
+      "logreg": [
+        "admiration",
+        "disapproval",
+        "neutral"
+      ],
+      "lstm": [
+        "admiration"
+      ]
+    },
+    {
+      "text": "Thank you, that is interesting!",
+      "true": [
+        "gratitude"
+      ],
+      "logreg": [
+        "admiration",
+        "curiosity",
+        "excitement",
+        "gratitude"
+      ],
+      "lstm": [
+        "gratitude"
+      ]
+    },
+    {
+      "text": "It\u2019s a problem because that box of apparent bone fragments could literally have been found anywhere.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "annoyance",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Yeah, without the music that scene would have been much worse.",
+      "true": [
+        "disgust"
+      ],
+      "logreg": [
+        "disappointment",
+        "disgust"
+      ],
+      "lstm": [
+        "disgust"
+      ]
+    },
+    {
+      "text": "Yeah cuz it's not like eggs ever roll over or anything. /s",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "disapproval",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "They NEVER guard against that!",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "disapproval",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Everyone knows the good [NAME] are the dirty little devil's",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "admiration"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "\u201cFor the holidays\u201d you\u2019ve been in America ages Im guessin..",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "realization"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "I mean they still managed to say [NAME].",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "curiosity",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Bit like Dundee United trying to not concede 5 against Ayr United.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "disapproval",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Please explain \u201cHoover/ed\u201d. Not familiar with the term. Thank you-",
+      "true": [
+        "gratitude"
+      ],
+      "logreg": [
+        "curiosity",
+        "gratitude"
+      ],
+      "lstm": [
+        "gratitude"
+      ]
+    },
+    {
+      "text": "Kind of strange when one country was nuked and the other wasn't.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "curiosity",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Thank you for sharing this. I found my house in 1938. Very fascinating stuff :)",
+      "true": [
+        "gratitude"
+      ],
+      "logreg": [
+        "admiration",
+        "gratitude"
+      ],
+      "lstm": [
+        "gratitude"
+      ]
+    }
+  ],
+  "lr_right_lstm_wrong": [
+    {
+      "text": "if the pain doesn't go away after 4 hours or so, it's broke.",
+      "true": [
+        "sadness",
+        "neutral"
+      ],
+      "logreg": [
+        "sadness",
+        "neutral"
+      ],
+      "lstm": [
+        "disappointment",
+        "sadness",
+        "neutral"
+      ]
+    },
+    {
+      "text": "Well, there's cubs and otters too.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "admiration"
+      ]
+    },
+    {
+      "text": "Possibly, but not if it actually succedes",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "disappointment",
+        "disapproval",
+        "neutral"
+      ]
+    },
+    {
+      "text": "What's your source for that? Just curious (and yes I know it sounds like a tired contrarian statement).",
+      "true": [
+        "curiosity"
+      ],
+      "logreg": [
+        "curiosity"
+      ],
+      "lstm": [
+        "confusion",
+        "curiosity"
+      ]
+    },
+    {
+      "text": "i mean, yeah tbh.",
+      "true": [
+        "approval",
+        "neutral"
+      ],
+      "logreg": [
+        "approval",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "I totally thought the same thing! I was like, oh honey nooooo!",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "confusion",
+        "realization"
+      ]
+    },
+    {
+      "text": "Hey that's a thought! Maybe we need [NAME] to be the celebrity vaccine endorsement!",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "realization",
+        "neutral"
+      ]
+    },
+    {
+      "text": "in what universe? lol the mr. blue sky cover is one of the best on the album imo.",
+      "true": [
+        "admiration",
+        "amusement"
+      ],
+      "logreg": [
+        "admiration",
+        "amusement"
+      ],
+      "lstm": [
+        "amusement"
+      ]
+    },
+    {
+      "text": "so wont back up your words? thats how i thought this would go.justifies *everything* I HAVE SAID.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "confusion",
+        "disapproval"
+      ]
+    },
+    {
+      "text": "\"\"\"But Aunt [NAME], I don't *want* to send Grandma back to Italy!\"\"\"",
+      "true": [
+        "disapproval",
+        "neutral"
+      ],
+      "logreg": [
+        "disapproval",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "New Haven has tons of locations that have strong cyber punk-y vibes at night!",
+      "true": [
+        "admiration"
+      ],
+      "logreg": [
+        "admiration"
+      ],
+      "lstm": [
+        "love"
+      ]
+    },
+    {
+      "text": "What you mean you weren\u2019t looking forward to that scene? ;)",
+      "true": [
+        "curiosity",
+        "neutral"
+      ],
+      "logreg": [
+        "curiosity",
+        "neutral"
+      ],
+      "lstm": [
+        "disapproval",
+        "neutral"
+      ]
+    },
+    {
+      "text": "Because of this bad situation some people are afraid of becoming youtubers because of this",
+      "true": [
+        "fear"
+      ],
+      "logreg": [
+        "fear"
+      ],
+      "lstm": [
+        "disappointment",
+        "fear"
+      ]
+    },
+    {
+      "text": "I'm on board the Saints hype train. [NAME] is an amazing QB.",
+      "true": [
+        "admiration"
+      ],
+      "logreg": [
+        "admiration"
+      ],
+      "lstm": [
+        "admiration",
+        "approval"
+      ]
+    },
+    {
+      "text": "I would hope the guy is genuine and honest, but in my circumstances, there's not much closure. ",
+      "true": [
+        "optimism"
+      ],
+      "logreg": [
+        "optimism"
+      ],
+      "lstm": [
+        "caring",
+        "optimism"
+      ]
+    },
+    {
+      "text": "Life Hack Attack has become Attack Everyone's Life and Hack. I love it.",
+      "true": [
+        "love"
+      ],
+      "logreg": [
+        "love"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "What? A [NAME] supporter purposefully misrepresenting the facts? You don't say.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "annoyance",
+        "neutral"
+      ]
+    },
+    {
+      "text": "helpful quad helped him to his feet!",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "approval",
+        "caring"
+      ]
+    },
+    {
+      "text": "The goodnight sir cracks me up every time",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "gratitude"
+      ]
+    },
+    {
+      "text": "I got a lot of withholding to throw me into anxiety.",
+      "true": [
+        "nervousness"
+      ],
+      "logreg": [
+        "nervousness"
+      ],
+      "lstm": [
+        "fear"
+      ]
+    },
+    {
+      "text": " Students: North and South Dakota have finally settled their differences and become one big D, for Dakota.\u201d",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "curiosity"
+      ]
+    },
+    {
+      "text": "This viral video of her gets posted every once in a while too: Her legs are ridiculously strong.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "anger"
+      ]
+    },
+    {
+      "text": "One does not simply Steal kidneys on my watch",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "disapproval",
+        "neutral"
+      ]
+    },
+    {
+      "text": "The sad part about this is that these memes are more Gen Z if anything...",
+      "true": [
+        "sadness"
+      ],
+      "logreg": [
+        "sadness"
+      ],
+      "lstm": [
+        "disappointment",
+        "sadness"
+      ]
+    },
+    {
+      "text": "Clearly not well enough",
+      "true": [
+        "disapproval"
+      ],
+      "logreg": [
+        "disapproval"
+      ],
+      "lstm": [
+        "disapproval",
+        "neutral"
+      ]
+    }
+  ],
+  "both_wrong": [
+    {
+      "text": "I\u2019m really sorry about your situation :( Although I love the names Sapphira, Cirilla, and Scarlett!",
+      "true": [
+        "sadness"
+      ],
+      "logreg": [
+        "love",
+        "remorse"
+      ],
+      "lstm": [
+        "remorse"
+      ]
+    },
+    {
+      "text": "Kings fan here, good luck to you guys! Will be an interesting game to watch! ",
+      "true": [
+        "excitement"
+      ],
+      "logreg": [
+        "admiration",
+        "optimism"
+      ],
+      "lstm": [
+        "admiration",
+        "approval",
+        "optimism"
+      ]
+    },
+    {
+      "text": "100%! Congrats on your job too!",
+      "true": [
+        "gratitude"
+      ],
+      "logreg": [
+        "admiration",
+        "excitement",
+        "gratitude"
+      ],
+      "lstm": [
+        "admiration"
+      ]
+    },
+    {
+      "text": "Girlfriend weak as well, that jump was pathetic.",
+      "true": [
+        "sadness"
+      ],
+      "logreg": [
+        "sadness",
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "[NAME] has towed the line of the Dark Side. He wouldn't cross it by doing something like this.",
+      "true": [
+        "annoyance",
+        "disapproval"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "disapproval",
+        "neutral"
+      ]
+    },
+    {
+      "text": "It's great that you're a recovering addict, that's cool. Have you ever tried DMT?",
+      "true": [
+        "admiration",
+        "curiosity"
+      ],
+      "logreg": [
+        "admiration"
+      ],
+      "lstm": [
+        "admiration"
+      ]
+    },
+    {
+      "text": "The thought of shooting anything at asylum seekers is appalling.",
+      "true": [
+        "fear"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "I'm autistic and I'd appreciate if you remove that comment. Thanks.",
+      "true": [
+        "gratitude"
+      ],
+      "logreg": [
+        "admiration",
+        "gratitude"
+      ],
+      "lstm": [
+        "admiration",
+        "gratitude"
+      ]
+    },
+    {
+      "text": "May regret asking but foid ?",
+      "true": [
+        "remorse"
+      ],
+      "logreg": [
+        "remorse",
+        "neutral"
+      ],
+      "lstm": [
+        "caring",
+        "remorse"
+      ]
+    },
+    {
+      "text": "Again, overall, not just for me. ",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "disapproval"
+      ],
+      "lstm": [
+        "disappointment",
+        "disapproval",
+        "neutral"
+      ]
+    },
+    {
+      "text": "This guy is a little turd but I love him so dearly. I'll pass on your kisses :)",
+      "true": [
+        "admiration",
+        "love"
+      ],
+      "logreg": [
+        "love"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "You didn't watch it to the end.",
+      "true": [
+        "disapproval"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "please dont bring a woman in as a sex toy for you both. hire a sex worker instead",
+      "true": [
+        "caring"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "confusion",
+        "curiosity",
+        "disapproval",
+        "neutral"
+      ]
+    },
+    {
+      "text": "A surprise turn of events! I'm so glad you heard such great things about yourself!",
+      "true": [
+        "joy",
+        "surprise"
+      ],
+      "logreg": [
+        "admiration",
+        "joy"
+      ],
+      "lstm": [
+        "admiration"
+      ]
+    },
+    {
+      "text": "You take that back right now! [NAME] does not deserve this.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "disapproval",
+        "neutral"
+      ],
+      "lstm": [
+        "approval",
+        "neutral"
+      ]
+    },
+    {
+      "text": "OP is just a kid. Let's just move on.",
+      "true": [
+        "approval"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "neutral"
+      ]
+    },
+    {
+      "text": "Get back on your meds mate..You aren't funny at all...",
+      "true": [
+        "annoyance",
+        "disapproval"
+      ],
+      "logreg": [
+        "amusement",
+        "disapproval"
+      ],
+      "lstm": [
+        "amusement",
+        "neutral"
+      ]
+    },
+    {
+      "text": "Yea... I'll have to pass on the carpool with a username like that",
+      "true": [
+        "desire"
+      ],
+      "logreg": [
+        "neutral"
+      ],
+      "lstm": [
+        "approval",
+        "neutral"
+      ]
+    },
+    {
+      "text": "I'm sorry that's what you read because it isn't what I said.",
+      "true": [
+        "remorse"
+      ],
+      "logreg": [
+        "remorse",
+        "sadness"
+      ],
+      "lstm": [
+        "remorse",
+        "sadness"
+      ]
+    },
+    {
+      "text": "\"I didn't know this was a \"\"reveal\"\" he'd been talking about for awhile. \"",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "confusion",
+        "disappointment",
+        "neutral"
+      ],
+      "lstm": [
+        "confusion",
+        "curiosity",
+        "neutral"
+      ]
+    },
+    {
+      "text": "Loving everyone so far. This is going to be a great season.",
+      "true": [
+        "love"
+      ],
+      "logreg": [
+        "admiration",
+        "love"
+      ],
+      "lstm": [
+        "admiration",
+        "love"
+      ]
+    },
+    {
+      "text": "And some of us wish to die first so we don't have to deal with the loneliness.",
+      "true": [
+        "neutral"
+      ],
+      "logreg": [
+        "desire"
+      ],
+      "lstm": [
+        "desire"
+      ]
+    },
+    {
+      "text": "I\u2019m so sorry \ud83e\udd2a",
+      "true": [
+        "sadness"
+      ],
+      "logreg": [
+        "remorse",
+        "sadness"
+      ],
+      "lstm": [
+        "remorse"
+      ]
+    },
+    {
+      "text": "Help, help, I'm being repressed!",
+      "true": [
+        "fear"
+      ],
+      "logreg": [
+        "caring"
+      ],
+      "lstm": [
+        "approval",
+        "caring"
+      ]
+    },
+    {
+      "text": "Crap. I need more Excedrin. STAT.",
+      "true": [
+        "disappointment"
+      ],
+      "logreg": [
+        "annoyance",
+        "neutral"
+      ],
+      "lstm": [
+        "disapproval",
+        "neutral"
+      ]
+    }
+  ]
+}
