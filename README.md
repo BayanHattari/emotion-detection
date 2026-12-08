@@ -54,7 +54,12 @@ python src/train_lstm.py
 python src/analyze.py
 ```
 
-All random seeds are fixed (42): re-running reproduces every metric exactly. Wall-clock timings vary slightly between runs and machines.
+All random seeds are fixed (42). On the same machine, re-running reproduces every metric exactly.
+Logistic Regression gives identical results on any machine. The BiLSTM can differ slightly on
+another machine (e.g. Google Colab gives macro-F1 0.407 instead of 0.390) because float32 rounding
+differs between CPUs and math libraries and the small differences grow during training. Across
+seeds and machines the BiLSTM stays between 0.390 and 0.408, always well below Logistic Regression
+(see paper, Section VI-D). Extra seeds: `python src/train_lstm.py --seed 1`.
 
 ## Design decisions (short version)
 

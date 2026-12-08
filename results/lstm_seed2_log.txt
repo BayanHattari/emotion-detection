@@ -1,0 +1,30 @@
+gradient check (max relative error): 2.2e-06
+vocabulary: 12817 tokens | OOV rate test: 7.19%
+epoch  1 | train loss 4.5690 | val loss 3.4013 | val macro-F1 0.2361 | 25s
+epoch  2 | train loss 3.1920 | val loss 3.0165 | val macro-F1 0.3497 | 25s
+epoch  3 | train loss 2.8112 | val loss 2.9204 | val macro-F1 0.3860 | 25s
+epoch  4 | train loss 2.5393 | val loss 2.9167 | val macro-F1 0.4090 | 23s
+epoch  5 | train loss 2.2990 | val loss 2.9918 | val macro-F1 0.4179 | 23s
+epoch  6 | train loss 2.0876 | val loss 3.1483 | val macro-F1 0.4208 | 23s
+epoch  7 | train loss 1.9023 | val loss 3.3550 | val macro-F1 0.4168 | 23s
+epoch  8 | train loss 1.7439 | val loss 3.4291 | val macro-F1 0.4239 | 22s
+epoch  9 | train loss 1.5994 | val loss 3.6696 | val macro-F1 0.4167 | 21s
+epoch 10 | train loss 1.4855 | val loss 3.8243 | val macro-F1 0.4174 | 22s
+epoch 11 | train loss 1.3728 | val loss 4.0786 | val macro-F1 0.4096 | 23s
+early stopping
+{
+  "micro_f1": 0.48558668290702395,
+  "macro_f1": 0.3980150640631284,
+  "weighted_f1": 0.48783568516644854,
+  "micro_precision": 0.424665640904249,
+  "micro_recall": 0.5669142044556802,
+  "macro_precision": 0.3863116274609978,
+  "macro_recall": 0.44160265928069276,
+  "subset_accuracy": 0.30477243412566796,
+  "vocab_size": 12817,
+  "n_params": 1369792,
+  "best_epoch": 8,
+  "train_time_s": 254.45375850799996,
+  "test_time_s": 0.21178385400003208,
+  "single_sentence_ms": 0.2966390950001596
+}

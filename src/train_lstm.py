@@ -75,9 +75,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--keep-stopwords", action="store_true",
                     help="ablation: use text with stop words kept")
+    ap.add_argument("--seed", type=int, default=CONFIG["seed"],
+                    help="random seed (weights, dropout, batch order)")
     args = ap.parse_args()
     field = "clean_keep" if args.keep_stopwords else "clean"
     suffix = "_keepstop" if args.keep_stopwords else ""
+    if args.seed != CONFIG["seed"]:
+        CONFIG["seed"] = args.seed
+        suffix += f"_seed{args.seed}"
     cfg = CONFIG
     print(f"gradient check (max relative error): {gradient_check():.1e}")
     tr, dv, te = load("train"), load("dev"), load("test")

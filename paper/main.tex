@@ -34,8 +34,9 @@ optimiser, was implemented from scratch in NumPy and verified with a numerical
 gradient check. Both models share the same preprocessing, splits and
 evaluation code, with per-emotion decision thresholds tuned on the validation
 set. Logistic Regression reached a test macro-F1 of 0.454 and micro-F1 of
-0.530, against 0.390 and 0.502 for the BiLSTM; a paired bootstrap places the
-macro-F1 gap between 0.042 and 0.085. The gap is concentrated on rare
+0.530, against 0.390 and 0.502 for the BiLSTM (0.390--0.408 macro-F1 across
+seeds and machines); a paired bootstrap places the macro-F1 gap between 0.042
+and 0.085. The gap is concentrated on rare
 emotions and on question-driven emotions such as curiosity, and an ablation
 shows that removing stop words (including \emph{what}, \emph{why},
 \emph{how}) costs the BiLSTM 4.4 macro-F1 points but the linear model none.
@@ -311,8 +312,13 @@ Trainable parameters & 1{,}369{,}792 \\
 \end{table}
 
 All experiments ran on a 2-core CPU with 8~GB of RAM and no GPU, and all
-random seeds are fixed. A single script (\texttt{run\_all.sh}) regenerates
-every number and figure in this paper.
+random seeds are fixed (seed 42 for the reported runs). A single script
+(\texttt{run\_all.sh}) regenerates every number and figure in this paper on the
+same software stack. Logistic Regression is bit-for-bit reproducible across
+machines. The BiLSTM is not: float32 rounding differs between CPUs and
+linear-algebra libraries, and over thousands of updates the differences grow,
+so a run on another machine (e.g.\ Google Colab) lands on slightly different
+weights. Section~\ref{sec:variability} quantifies this variation.
 
 %=====================================================================
 \section{Results and Analysis}
@@ -348,7 +354,9 @@ Labels predicted per comment & 1.53 & 1.49 \\
 \end{tabular}
 \end{table}
 
-Exact-match accuracy is almost identical (0.340 vs.\ 0.346). The two models
+Exact-match accuracy is close (0.340 vs.\ 0.346), and across BiLSTM runs it
+ranges from 0.30 to 0.37 (Section~\ref{sec:variability}), so neither model
+is reliably better on it. The two models
 get different comments right, though: both are exactly right on 24.3\% of
 test comments, only Logistic Regression on 9.7\%, only the BiLSTM on 10.3\%,
 and neither on 55.7\%. This shows that accuracy-style metrics can hide large
@@ -357,8 +365,8 @@ comment against 1.17 true labels, because thresholds tuned for per-emotion F1
 favour recall.
 
 \subsection{Per-Emotion Behaviour}
-Fig.~\ref{fig:perlabel} breaks macro-F1 down by emotion. The BiLSTM is
-better or equal on six emotions (\emph{anger}, \emph{caring}, \emph{disgust},
+Fig.~\ref{fig:perlabel} breaks macro-F1 down by emotion. In the reference run
+the BiLSTM is better or equal on six emotions (\emph{anger}, \emph{caring}, \emph{disgust},
 \emph{gratitude}, \emph{joy}, \emph{sadness}) and loses most on rare and
 question-driven ones. Grouping the ten emotions with fewer than 1{,}000
 training examples, mean F1 is 0.425 for Logistic Regression and 0.302 for the
@@ -404,6 +412,18 @@ still leads (macro-F1 0.397 vs.\ 0.327; micro-F1 0.456 vs.\ 0.417). Because
 bigrams such as \emph{not good} are explicit TF-IDF features, the linear
 model already captures the most common short-range negations.
 
+\subsection{Run-to-Run Variability of the BiLSTM}\label{sec:variability}
+To check that the comparison does not hinge on one lucky or unlucky run, we
+retrained the BiLSTM with two further seeds (1 and 2) and once on Google
+Colab with the reference seed. Test macro-F1 ranged from 0.390 to 0.408
+(mean of the three local seeds $0.399 \pm 0.009$), micro-F1 from 0.486 to
+0.511, and exact-match accuracy from 0.305 to 0.367; the best epoch varied
+between 5 and 8. Every run stays at least 4.6 macro-F1 points below Logistic
+Regression, and the Colab run's paired-bootstrap interval for the gap,
+$[0.026, 0.066]$, still excludes zero. The main conclusion is therefore
+robust, while the BiLSTM's smaller per-emotion and exact-match differences
+should not be over-interpreted.
+
 \subsection{Ablation: Removing Stop Words}
 Our proposal specified stop-word removal for both models. The scikit-learn
 stop list also removes \emph{what}, \emph{why}, \emph{how} and \emph{who},
@@ -425,7 +445,9 @@ BiLSTM & 0.390 & 0.434 & 0.502 & 0.522 \\
 \end{tabular}
 \end{table}
 
-Keeping stop words leaves Logistic Regression essentially unchanged but
+Keeping stop words leaves Logistic Regression essentially unchanged (0.445
+here and 0.456 on Colab, where a newer scikit-learn breaks ties at the
+50{,}000-feature cap differently) but
 raises the BiLSTM by 4.4 macro-F1 points, shrinking the gap from 6.4 to
 about 1.1 points. \emph{Curiosity} F1 rises from 0.142 to 0.326 for the
 BiLSTM (and from 0.248 to 0.412 for Logistic Regression). The lesson is
@@ -502,8 +524,8 @@ BiLSTM trained from scratch, especially on rare emotions, while training about
 large LSTM gains reported on small, balanced, single-label
 datasets~\cite{alfarizi2022,raza2023} and supports the efficiency argument
 of~\cite{black2025}. The BiLSTM's strengths are fewer spurious labels on
-short formulaic comments, a slightly higher exact-match rate, and parity or
-better on six frequent emotions. When it is fed text it can actually use
+short formulaic comments and competitive scores on several frequent
+emotions such as \emph{gratitude}, \emph{joy} and \emph{sadness}. When it is fed text it can actually use
 (stop words kept), it comes within about one macro-F1 point of the linear
 model.
 
@@ -511,8 +533,10 @@ model.
 reviewed works~\cite{sivasrinu2026,sahani2026} rely on; it is therefore a
 lower bound for the architecture. (ii) Hyper-parameters of the BiLSTM were
 not searched extensively because of CPU-only training. (iii) Rare emotions
-have 6--56 test examples, so their F1 values have high variance. (iv) Each
-model was trained with a single seed.
+have 6--56 test examples, so their F1 values have high variance. (iv) The BiLSTM's scores vary by about
+two macro-F1 points across seeds and machines
+(Section~\ref{sec:variability}); the per-emotion results are from one
+reference run.
 
 \textbf{Future work.} Initialising the embedding layer with pre-trained GloVe
 or Word2Vec vectors should help rare emotions most. Loss re-weighting or
