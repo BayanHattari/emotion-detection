@@ -32,6 +32,8 @@ src/train_logreg.py  Pair 2 model
 src/lstm_numpy.py    BiLSTM layer, classifier, Adam, gradient check
 src/train_lstm.py    Pair 1 training / evaluation
 src/analyze.py       joint comparison, bootstrap CI, failure cases, figures
+notebooks/           full_project.ipynb (all code inline, Colab outputs), pair2_logreg.ipynb,
+                     colab_full_run.ipynb (complete re-run of every script on Google Colab)
 results/             metrics (JSON), predictions (NPY), training logs, figures
 run_all.sh           reproduces everything
 ```
@@ -59,7 +61,7 @@ Logistic Regression gives identical results on any machine. The BiLSTM can diffe
 another machine (e.g. Google Colab gives macro-F1 0.407 instead of 0.390) because float32 rounding
 differs between CPUs and math libraries and the small differences grow during training. Across
 seeds and machines the BiLSTM stays between 0.390 and 0.408, always well below Logistic Regression
-(see paper, Section VI-D). Extra seeds: `python src/train_lstm.py --seed 1`.
+(see paper, Section VI-D; Colab re-run: `results/colab_runs.json`). Extra seeds: `python src/train_lstm.py --seed 1`.
 
 ## Design decisions (short version)
 

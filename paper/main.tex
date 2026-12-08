@@ -414,15 +414,32 @@ model already captures the most common short-range negations.
 
 \subsection{Run-to-Run Variability of the BiLSTM}\label{sec:variability}
 To check that the comparison does not hinge on one lucky or unlucky run, we
-retrained the BiLSTM with two further seeds (1 and 2) and once on Google
-Colab with the reference seed. Test macro-F1 ranged from 0.390 to 0.408
-(mean of the three local seeds $0.399 \pm 0.009$), micro-F1 from 0.486 to
-0.511, and exact-match accuracy from 0.305 to 0.367; the best epoch varied
-between 5 and 8. Every run stays at least 4.6 macro-F1 points below Logistic
-Regression, and the Colab run's paired-bootstrap interval for the gap,
-$[0.026, 0.066]$, still excludes zero. The main conclusion is therefore
-robust, while the BiLSTM's smaller per-emotion and exact-match differences
-should not be over-interpreted.
+trained the BiLSTM with three seeds (42, 1, 2) on two machines: the 2-core
+CPU used for all other results and Google Colab (Table~\ref{tab:seeds}).
+Across the six runs, test macro-F1 ranged from 0.390 to 0.408
+($0.399 \pm 0.007$), micro-F1 from 0.480 to 0.511 and exact-match accuracy
+from 0.300 to 0.367, and the best epoch varied between 5 and 8. Logistic
+Regression gave identical results on both machines. Every BiLSTM run stays at
+least 4.6 macro-F1 points below Logistic Regression, and the paired-bootstrap
+interval for the gap on Colab, $[0.026, 0.066]$, still excludes zero. The
+main conclusion is therefore robust, while the BiLSTM's smaller per-emotion
+and exact-match differences should not be over-interpreted.
+
+\begin{table}[t]
+\caption{BiLSTM Test Macro-F1 Across Seeds and Machines}
+\label{tab:seeds}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Machine & Seed 42 & Seed 1 & Seed 2 \\
+\midrule
+Local 2-core CPU & 0.390 & 0.408 & 0.398 \\
+Google Colab & 0.407 & 0.397 & 0.393 \\
+\midrule
+\multicolumn{4}{l}{\footnotesize TF-IDF + LogReg: 0.454 on both machines.}\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Ablation: Removing Stop Words}
 Our proposal specified stop-word removal for both models. The scikit-learn
